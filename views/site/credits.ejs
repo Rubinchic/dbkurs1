@@ -1,0 +1,21 @@
+<%- include('../partials/head', { title: 'Автори фото' }) %>
+<div class="container py-4">
+  <h1 class="h3 mb-3">Автори фотографій автомобілів</h1>
+  <p class="text-secondary">Фотографії взято з Wikimedia Commons і використано відповідно до вільних ліцензій Creative Commons. Зображення зменшено до ширини 1280 px.</p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Фото</th><th>Автор</th><th>Ліцензія</th><th>Джерело</th></tr></thead>
+      <tbody>
+        <% rows.forEach(function (r) { %>
+        <tr>
+          <td><img src="/static/img/cars/<%= r[0] %>" alt="" style="width:96px;height:60px;object-fit:cover" class="rounded"></td>
+          <td><%= r[1] %></td>
+          <td><%= r[2] %></td>
+          <td><a href="<%= r[3] %>" target="_blank" rel="noopener">Wikimedia Commons</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/foot') %>

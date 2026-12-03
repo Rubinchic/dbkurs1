@@ -1,0 +1,55 @@
+<%- include('../partials/head', { title: 'Каталог' }) %>
+<div class="container-fluid px-lg-4 py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <form class="card shadow-sm filter-card" method="get">
+        <div class="card-body">
+          <h2 class="h6 mb-3"><i class="bi bi-funnel"></i> Розширений пошук</h2>
+          <% function sel(name, label, list, valFn, labFn){ %>
+            <label class="form-label small mb-1"><%= label %></label>
+            <select class="form-select form-select-sm mb-2" name="<%= name %>"><option value="">усі</option>
+              <% list.forEach(function(x){ var v = valFn ? valFn(x) : x; %><option value="<%= v %>" <%= String(q[name]) === String(v) ? 'selected' : '' %>><%= labFn ? labFn(x) : x %></option><% }) %>
+            </select>
+          <% } %>
+          <label class="form-label small mb-1">Пошук</label>
+          <input class="form-control form-control-sm mb-2" name="q" value="<%= q.q || '' %>" placeholder="модель, опис…">
+          <% sel('brand', 'Марка', brands, function(b){return b.brand_id}, function(b){return b.brand_name}) %>
+          <% sel('body', 'Тип кузова', E.body) %>
+          <% sel('fuel', 'Паливо', E.fuel) %>
+          <% sel('transmission', 'Коробка передач', E.transmission) %>
+          <% sel('drive', 'Привід', E.drive) %>
+          <% sel('condition', 'Стан', E.condition) %>
+          <label class="form-label small mb-1">Ціна, $</label>
+          <div class="input-group input-group-sm mb-2"><input class="form-control" type="number" name="price_min" placeholder="від" value="<%= q.price_min || '' %>"><input class="form-control" type="number" name="price_max" placeholder="до" value="<%= q.price_max || '' %>"></div>
+          <label class="form-label small mb-1">Рік випуску</label>
+          <div class="input-group input-group-sm mb-2"><input class="form-control" type="number" name="year_min" placeholder="від" value="<%= q.year_min || '' %>"><input class="form-control" type="number" name="year_max" placeholder="до" value="<%= q.year_max || '' %>"></div>
+          <label class="form-label small mb-1">Пробіг до, км</label>
+          <input class="form-control form-control-sm mb-2" type="number" name="mileage_max" value="<%= q.mileage_max || '' %>">
+          <div class="form-check small"><input class="form-check-input" type="checkbox" name="no_accident" id="na" <%= q.no_accident ? 'checked' : '' %>><label class="form-check-label" for="na">Без ДТП</label></div>
+          <div class="form-check small mb-3"><input class="form-check-input" type="checkbox" name="status" value="all" id="st" <%= q.status === 'all' ? 'checked' : '' %>><label class="form-check-label" for="st">Показати й продані</label></div>
+          <div class="d-grid gap-2"><button class="btn btn-dark btn-sm">Знайти</button><a class="btn btn-link btn-sm" href="/catalog">Скинути фільтри</a></div>
+        </div>
+      </form>
+    </aside>
+    <section class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h1 class="h4 mb-0">Каталог автомобілів</h1>
+          <small class="text-secondary">Знайдено: <b><%= agg._count._all %></b><% if (agg._count._all) { %> · ціни від <%= u.money(agg._min.price) %> до <%= u.money(agg._max.price) %> · середня <%= u.money(agg._avg.price) %><% } %></small>
+        </div>
+        <form method="get" class="d-flex align-items-center gap-2">
+          <% Object.keys(q).filter(function(k){return k !== 'sort'}).forEach(function(k){ %><input type="hidden" name="<%= k %>" value="<%= q[k] %>"><% }) %>
+          <select class="form-select form-select-sm" name="sort" onchange="this.form.submit()">
+            <% [['new','Спочатку нові надходження'],['price_asc','Спочатку дешевші'],['price_desc','Спочатку дорожчі'],['year','Рік випуску'],['mileage','Найменший пробіг']].forEach(function(s){ %>
+            <option value="<%= s[0] %>" <%= q.sort === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }) %>
+          </select>
+        </form>
+      </div>
+      <% if (!cars.length) { %><div class="alert alert-light border">За заданими параметрами автомобілів не знайдено.</div><% } %>
+      <div class="row g-4">
+        <% cars.forEach(function(c){ %><div class="col-md-6 col-xl-4"><%- include('../partials/car_card', { c: c }) %></div><% }) %>
+      </div>
+    </section>
+  </div>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,98 @@
+<% var t = car.trim, m = t.model; var title = m.brand.brand_name + ' ' + m.model_name + ' ' + t.trim_name; %>
+<%- include('../partials/head', { title: title }) %>
+<div class="container py-4">
+  <nav class="small mb-3"><a href="/catalog" class="link-secondary">Каталог</a> / <a class="link-secondary" href="/catalog?brand=<%= m.brand_id %>"><%= m.brand.brand_name %></a> / <%= m.model_name %></nav>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <% var photos = car.photos.length ? car.photos : [{ photo_url: '/media/cars/' + car.car_id + '/front.jpg', caption: '' }]; %>
+      <div id="gallery" class="carousel slide rounded-4 overflow-hidden shadow-sm">
+        <div class="carousel-inner">
+          <% photos.forEach(function(p, i){ %><div class="carousel-item <%= i === 0 ? 'active' : '' %>"><img src="<%= p.photo_url %>" class="d-block w-100" alt="<%= p.caption || '' %>"></div><% }) %>
+        </div>
+        <% if (photos.length > 1) { %>
+        <button class="carousel-control-prev" type="button" data-bs-target="#gallery" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#gallery" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+        <% } %>
+      </div>
+      <div class="d-flex gap-2 mt-2">
+        <% photos.forEach(function(p, i){ %><img src="<%= p.photo_url %>" class="thumb-nav" data-bs-target="#gallery" data-bs-slide-to="<%= i %>" title="<%= p.caption || '' %>"><% }) %>
+      </div>
+
+      <h2 class="h5 mt-4">Опис</h2>
+      <p><%= car.description || 'Опис відсутній.' %></p>
+      <% if (t.description) { %><p class="text-secondary small"><%= t.description %></p><% } %>
+
+      <h2 class="h5 mt-4">Комплектація</h2>
+      <% var groups = {}; t.trim_options.forEach(function(o){ if (o.availability === 'стандарт') { var c = o.option.category.category_name; (groups[c] = groups[c] || []).push({ name: o.option.option_name, extra: false }); } });
+         car.installed_options.forEach(function(o){ var c = o.option.category.category_name; (groups[c] = groups[c] || []).push({ name: o.option.option_name, extra: true, price: o.installed_price }); }); %>
+      <div class="row g-3">
+        <% Object.keys(groups).forEach(function(g){ %>
+        <div class="col-md-6"><div class="equip"><div class="fw-semibold small text-uppercase text-secondary mb-1"><%= g %></div>
+          <ul class="list-unstyled mb-0 small">
+          <% groups[g].forEach(function(o){ %><li><i class="bi bi-check2 <%= o.extra ? 'text-accent' : 'text-success' %>"></i> <%= o.name %><% if (o.extra) { %> <span class="badge text-bg-light border">встановлено +<%= u.money(o.price) %></span><% } %></li><% }) %>
+          </ul></div></div>
+        <% }) %>
+      </div>
+      <% var avail = t.trim_options.filter(function(o){ return o.availability === 'опція' && !car.installed_options.some(function(i){ return i.option_id === o.option_id }) }); %>
+      <% if (avail.length) { %>
+      <h3 class="h6 mt-3">Можна додати</h3>
+      <div class="d-flex flex-wrap gap-2"><% avail.forEach(function(o){ %><span class="badge rounded-pill text-bg-light border fw-normal"><%= o.option.option_name %> · <%= u.money(o.extra_price) %></span><% }) %></div>
+      <% } %>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm sticky-lg-top" style="top:80px">
+        <div class="card-body">
+          <div class="d-flex justify-content-between"><span class="text-secondary small">ID <%= car.car_id %> · VIN <code><%= car.vin_code %></code></span><%- u.badge(car.status) %></div>
+          <h1 class="h3 mt-2 mb-0"><%= m.brand.brand_name %> <%= m.model_name %></h1>
+          <div class="text-secondary"><%= t.trim_name %> · <%= car.manufacture_year %></div>
+          <div class="display-6 fw-bold my-3"><%= u.money(car.price) %></div>
+          <table class="table table-sm small spec-table mb-3">
+            <tr><th>Стан</th><td><%= car.car_condition %><%= car.car_condition === 'вживаний' ? ', власників: ' + car.owners_count : '' %><%= car.had_accident ? ', було ДТП' : '' %></td></tr>
+            <tr><th>Пробіг</th><td><%= u.num(car.mileage) %> км</td></tr>
+            <tr><th>Кузов</th><td><%= m.body_type %>, дверей: <%= t.doors_count %>, місць: <%= t.seats_count %></td></tr>
+            <tr><th>Двигун</th><td><%= t.fuel_type %><%= t.engine_volume ? ', ' + t.engine_volume + ' л' : '' %>, <%= t.power_hp %> к.с.<%= t.battery_capacity_kwh ? ', батарея ' + t.battery_capacity_kwh + ' кВт·год' : '' %></td></tr>
+            <tr><th>Трансмісія</th><td><%= t.transmission_type %>, привід <%= t.drive_type %></td></tr>
+            <tr><th>Колір</th><td><%= car.color.color_name %> (<%= car.color.paint_type %>)</td></tr>
+            <tr><th>Салон</th><td><%= car.interior || '—' %></td></tr>
+            <% var SPEC = { trunk_l: ['Багажник', 'л'], length_mm: ['Довжина', 'мм'], fuel_tank_l: ['Паливний бак', 'л'], gas_tank_l: ['Газовий балон', 'л'], consumption_l_100km: ['Витрата', 'л/100 км'], range_km_wltp: ['Запас ходу (WLTP)', 'км'], dc_charge_kw: ['Швидка зарядка DC', 'кВт'] }; %>
+            <% Object.entries(t.specs || {}).forEach(function(kv){ var s = SPEC[kv[0]] || [kv[0], '']; %><tr><th><%= s[0] %></th><td><%= kv[1] %> <%= s[1] %></td></tr><% }) %>
+            <% if (car.registration_number) { %><tr><th>Держномер</th><td><%= car.registration_number %></td></tr><% } %>
+          </table>
+          <% if (car.price_history.length > 1) { %>
+          <div class="small mb-3"><div class="fw-semibold mb-1"><i class="bi bi-clock-history"></i> Історія ціни</div>
+            <% car.price_history.forEach(function(h){ %><div class="d-flex justify-content-between border-bottom py-1"><span><%= u.date(h.changed_at) %></span><span><%= h.old_price ? u.money(h.old_price) + ' → ' : '' %><b><%= u.money(h.new_price) %></b></span></div><% }) %>
+          </div>
+          <% } %>
+
+          <div id="test-drive"></div>
+          <% if (ok) { %><div class="alert alert-success small"><i class="bi bi-check-circle"></i> Вас записано на тест-драйв! Менеджер зателефонує для підтвердження.</div><% } %>
+          <% if (car.status === 'в наявності' || car.status === 'резерв') { %>
+          <form method="post" action="/cars/<%= car.car_id %>/test-drive#test-drive" class="border rounded-3 p-3 bg-light">
+            <div class="fw-semibold mb-2"><i class="bi bi-calendar-check"></i> Записатися на тест-драйв</div>
+            <% errors.forEach(function(e){ %><div class="alert alert-danger small py-2"><%= e %></div><% }) %>
+            <div class="row g-2 small">
+              <div class="col-6"><input class="form-control form-control-sm" name="last_name" placeholder="Прізвище*" value="<%= form.last_name || '' %>"></div>
+              <div class="col-6"><input class="form-control form-control-sm" name="first_name" placeholder="Ім'я*" value="<%= form.first_name || '' %>"></div>
+              <div class="col-6"><input class="form-control form-control-sm" name="phone" placeholder="Телефон* +380…" value="<%= form.phone || '' %>"></div>
+              <div class="col-6"><input class="form-control form-control-sm" name="email" placeholder="E-mail" value="<%= form.email || '' %>"></div>
+              <div class="col-6"><label class="form-label mb-0 text-secondary">Дата народження*</label><input class="form-control form-control-sm" type="date" name="birth_date" value="<%= form.birth_date || '' %>"></div>
+              <div class="col-6"><label class="form-label mb-0 text-secondary">Посвідчення водія</label><input class="form-control form-control-sm" name="driver_license" placeholder="AAA123456" value="<%= form.driver_license || '' %>"></div>
+              <div class="col-6"><label class="form-label mb-0 text-secondary">Дата*</label><input class="form-control form-control-sm" type="date" name="date" value="<%= form.date || '' %>"></div>
+              <div class="col-6"><label class="form-label mb-0 text-secondary">Час*</label><input class="form-control form-control-sm" type="time" name="time" step="1800" value="<%= form.time || '11:00' %>"></div>
+              <div class="col-12"><input class="form-control form-control-sm" name="comment" placeholder="Коментар" value="<%= form.comment || '' %>"></div>
+            </div>
+            <button class="btn btn-accent w-100 mt-2">Записатися</button>
+          </form>
+          <% } else { %><div class="alert alert-secondary small mb-0">Цей автомобіль вже продано.</div><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (similar.length) { %>
+  <h2 class="h5 mt-5 mb-3">Схожі автомобілі</h2>
+  <div class="row g-4"><% similar.forEach(function(c){ %><div class="col-md-4"><%- include('../partials/car_card', { c: c }) %></div><% }) %></div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

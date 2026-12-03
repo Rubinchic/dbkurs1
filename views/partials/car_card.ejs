@@ -1,0 +1,21 @@
+<div class="card car-card h-100 shadow-sm">
+  <a href="/cars/<%= c.car_id %>" class="ratio ratio-16x9 bg-light overflow-hidden">
+    <img src="<%= c.photos && c.photos.length ? c.photos[0].photo_url : '/media/cars/' + c.car_id + '/front.jpg' %>" alt="<%= u.carName(c) %>" class="object-fit-cover">
+  </a>
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <h3 class="h6 mb-1"><a class="stretched-link text-decoration-none text-dark" href="/cars/<%= c.car_id %>"><%= c.trim.model.brand.brand_name %> <%= c.trim.model.model_name %></a></h3>
+      <%- c.car_condition === 'новий' ? '<span class="badge text-bg-primary">новий</span>' : '<span class="badge text-bg-light border">вживаний</span>' %>
+    </div>
+    <div class="text-secondary small mb-2"><%= c.trim.trim_name %> · <%= c.manufacture_year %> · <%= c.color.color_name %></div>
+    <div class="spec-line small text-secondary">
+      <span><i class="bi bi-fuel-pump"></i> <%= c.trim.fuel_type %><%= c.trim.engine_volume ? ' ' + c.trim.engine_volume + ' л' : '' %></span>
+      <span><i class="bi bi-gear"></i> <%= c.trim.transmission_type %></span>
+      <span><i class="bi bi-speedometer"></i> <%= u.num(c.mileage) %> км</span>
+    </div>
+  </div>
+  <div class="card-footer bg-white border-0 pt-0 d-flex justify-content-between align-items-center">
+    <span class="price"><%= u.money(c.price) %></span>
+    <% if (c.status === 'резерв') { %><span class="badge text-bg-warning">в резерві</span><% } %>
+  </div>
+</div>

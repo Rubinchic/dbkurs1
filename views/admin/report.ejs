@@ -1,0 +1,45 @@
+<%- include('../partials/admin_start', { title: rep.title }) %>
+<nav class="small mb-2"><a href="/admin/reports" class="link-secondary">Звіти</a> / <%= rep.title %></nav>
+<h1 class="h3 mb-1"><i class="bi bi-<%= rep.icon %>"></i> <%= rep.title %></h1>
+<p class="text-secondary small"><%= rep.description %></p>
+<form class="card card-body shadow-sm mb-3 py-2" method="get">
+  <div class="row g-2 align-items-end">
+  <% filters.forEach(function(f){ var v = q[f.name] || ''; %>
+    <div class="col-md-2"><label class="form-label small mb-0"><%= f.label %></label>
+    <% if (f.type === 'select') { %>
+      <select class="form-select form-select-sm" name="<%= f.name %>"><% if (!f.required) { %><option value="">усі</option><% } %>
+        <% f.options.forEach(function(o){ %><option value="<%= o.value %>" <%= String(v) === String(o.value) ? 'selected' : '' %>><%= o.label %></option><% }) %></select>
+    <% } else { %>
+      <input class="form-control form-control-sm" type="<%= f.type %>" name="<%= f.name %>" value="<%= v %>">
+    <% } %>
+    </div>
+  <% }) %>
+    <div class="col-auto"><button class="btn btn-sm btn-dark"><i class="bi bi-funnel"></i> Сформувати</button> <a class="btn btn-sm btn-link" href="/admin/reports/<%= key %>">Скинути</a></div>
+  </div>
+</form>
+<% if (result.totals) { %>
+<div class="row g-3 mb-3">
+  <% result.totals.forEach(function(t){ %><div class="col"><div class="kpi kpi-sm"><div class="kpi-label"><%= t.label %></div><div class="kpi-value"><%= t.value %></div></div></div><% }) %>
+</div>
+<% } %>
+<% if (result.chart && result.chart.values.length) { var max = Math.max.apply(null, result.chart.values) || 1; %>
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="small fw-semibold mb-2"><%= result.chart.title %></div>
+  <% result.chart.labels.forEach(function(l, i){ var v = result.chart.values[i]; %>
+  <div class="bar-row"><span class="bar-label"><%= l %></span><div class="bar-track"><div class="bar" style="width: <%= (v / max * 100).toFixed(1) %>%"></div></div><span class="bar-value"><%= result.chart.money ? u.money(v) : v %></span></div>
+  <% }) %>
+</div></div>
+<% } %>
+<div class="card shadow-sm">
+  <% if (result.caption) { %><div class="card-header bg-white fw-semibold small"><%= result.caption %></div><% } %>
+  <div class="table-responsive">
+  <table class="table table-sm table-hover align-middle mb-0 small <%= result.pivot ? 'table-bordered pivot' : '' %>">
+    <thead class="table-light"><tr><% result.columns.forEach(function(c, i){ %><th class="<%= result.align[i] ? 'text-end' : '' %>"><%- c %></th><% }) %></tr></thead>
+    <tbody>
+      <% if (!result.rows.length) { %><tr><td colspan="<%= result.columns.length %>" class="text-center text-secondary py-4">Немає даних за заданими умовами</td></tr><% } %>
+      <% result.rows.forEach(function(r){ %><tr><% r.forEach(function(c, i){ %><td class="<%= result.align[i] ? 'text-end' : '' %>"><%- c %></td><% }) %></tr><% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+<%- include('../partials/admin_end') %>

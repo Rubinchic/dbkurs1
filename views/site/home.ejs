@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: 'Головна' }) %>
+<section class="hero text-white">
+  <div class="container py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill bg-accent mb-3">Офіційний дилер · trade-in · кредит і лізинг</span>
+        <h1 class="display-5 fw-bold">Знайдіть свій автомобіль у «Драйв»</h1>
+        <p class="lead opacity-75">Нові та перевірені вживані авто Toyota, BMW, Hyundai, Skoda, Tesla, Volkswagen. Запис на тест-драйв онлайн, прозора історія цін та повна комплектація кожного авто.</p>
+        <form action="/catalog" class="hero-search d-flex gap-2 mt-4">
+          <input class="form-control form-control-lg" name="q" placeholder="Марка, модель або опис, напр. «гібрид»">
+          <button class="btn btn-accent btn-lg px-4"><i class="bi bi-search"></i></button>
+        </form>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3 text-center">
+          <div class="col-4"><div class="stat-hero"><div class="h2 fw-bold mb-0"><%= inStock %></div><small>авто у продажу</small></div></div>
+          <div class="col-4"><div class="stat-hero"><div class="h2 fw-bold mb-0"><%= brands.length %></div><small>марок</small></div></div>
+          <div class="col-4"><div class="stat-hero"><div class="h2 fw-bold mb-0"><%= soldCount %></div><small>угод укладено</small></div></div>
+          <% bodyStats.forEach(function(s){ %>
+          <div class="col-6"><a class="stat-hero d-block text-white text-decoration-none" href="/catalog?condition=<%= s.car_condition %>">
+            <div class="fw-semibold"><%= s.car_condition === 'новий' ? 'Нові авто' : 'Вживані авто' %>: <%= s._count._all %></div>
+            <small>від <%= u.money(s._min.price) %></small></a></div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 class="h4 mb-0">Нові надходження</h2>
+    <a href="/catalog" class="link-dark">Весь каталог <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-4">
+    <% latest.forEach(function(c){ %><div class="col-md-6 col-lg-4"><%- include('../partials/car_card', { c: c }) %></div><% }) %>
+  </div>
+
+  <h2 class="h4 mt-5 mb-3">Марки в салоні</h2>
+  <div class="row g-3">
+    <% brands.forEach(function(b){ %>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/catalog?brand=<%= b.brand_id %>" class="brand-tile d-block text-center text-decoration-none">
+        <div class="fw-bold fs-5 text-dark"><%= b.brand_name %></div>
+        <small class="text-secondary"><%= b.country_of_origin %> · <%= b.available %> авто</small>
+      </a>
+    </div>
+    <% }) %>
+  </div>
+
+  <div class="row g-4 mt-4">
+    <div class="col-md-4"><div class="feature"><i class="bi bi-shield-check"></i><h3 class="h6">Гарантія</h3><p class="small text-secondary mb-0">Заводська, дилерська та розширена гарантія на кожен автомобіль.</p></div></div>
+    <div class="col-md-4"><div class="feature"><i class="bi bi-arrow-left-right"></i><h3 class="h6">Trade-in</h3><p class="small text-secondary mb-0">Оцінимо ваш автомобіль і зарахуємо його вартість у новий договір.</p></div></div>
+    <div class="col-md-4"><div class="feature"><i class="bi bi-bank"></i><h3 class="h6">Кредит і лізинг</h3><p class="small text-secondary mb-0">Оформлення фінансування від партнерів просто в салоні.</p></div></div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

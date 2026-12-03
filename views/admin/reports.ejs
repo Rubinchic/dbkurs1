@@ -1,0 +1,14 @@
+<%- include('../partials/admin_start', { title: 'Звіти' }) %>
+<h1 class="h3 mb-1">Звіти та інформаційно-пошукові запити</h1>
+<p class="text-secondary">Фільтрація, агрегація та зведені таблиці над даними БД автосалону.</p>
+<div class="row g-3">
+  <% Object.keys(reports).forEach(function(k, i){ var r = reports[k]; %>
+  <div class="col-md-6 col-xl-4">
+    <a href="/admin/reports/<%= k %>" class="report-tile">
+      <div class="d-flex align-items-center gap-2 mb-2"><span class="report-num"><%= i + 1 %></span><i class="bi bi-<%= r.icon %> fs-4 text-accent"></i><b><%= r.title %></b></div>
+      <div class="small text-secondary"><%= r.description %></div>
+    </a>
+  </div>
+  <% }) %>
+</div>
+<%- include('../partials/admin_end') %>

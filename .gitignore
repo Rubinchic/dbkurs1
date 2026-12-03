@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+.DS_Store
+.idea/workspace.xml
+
+# матеріали завдання (методичка, приклади інших робіт) — не публікуються
+task/
+# тимчасові файли Microsoft Office
+~$*

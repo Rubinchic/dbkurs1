@@ -1,0 +1,8 @@
+<%- include('partials/head', { title: 'Помилка' }) %>
+<div class="container py-5 text-center">
+  <i class="bi bi-exclamation-octagon display-3 text-danger"></i>
+  <h1 class="h3 mt-3">Щось пішло не так</h1>
+  <p class="text-secondary"><%= message %></p>
+  <a href="/" class="btn btn-dark">На головну</a>
+</div>
+<%- include('partials/foot') %>

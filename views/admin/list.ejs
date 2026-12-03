@@ -1,0 +1,45 @@
+<%- include('../partials/admin_start', { title: e.title }) %>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div><h1 class="h3 mb-0"><i class="bi bi-<%= e.icon %>"></i> <%= e.title %></h1><small class="text-secondary">таблиця <code><%= e.model %></code> · записів: <%= total %></small></div>
+  <a href="/admin/<%= e.key %>/new" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Додати <%= e.single %></a>
+</div>
+<form class="card card-body shadow-sm mb-3 py-2" method="get">
+  <div class="row g-2 align-items-end">
+    <% if (e.search.length) { %><div class="col-md-3"><label class="form-label small mb-0">Пошук</label><input class="form-control form-control-sm" name="q" value="<%= q %>" placeholder="<%= e.search.join(', ') %>"></div><% } %>
+    <% filters.forEach(function(f){ %>
+    <div class="col-md-2"><label class="form-label small mb-0"><%= f.label %></label>
+      <select class="form-select form-select-sm" name="f_<%= f.name %>"><option value="">усі</option>
+        <% if (f.type === 'fk') { refs[f.name].forEach(function(o){ %><option value="<%= o.id %>" <%= String(active[f.name]) === String(o.id) ? 'selected' : '' %>><%= o.label %></option><% }) } else if (f.type === 'enum') { f.options.forEach(function(o){ %><option <%= active[f.name] === o ? 'selected' : '' %>><%= o %></option><% }) } %>
+      </select></div>
+    <% }) %>
+    <div class="col-auto"><button class="btn btn-sm btn-dark">Застосувати</button> <a class="btn btn-sm btn-link" href="/admin/<%= e.key %>">Скинути</a></div>
+  </div>
+</form>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 small">
+    <thead class="table-light"><tr><% e.columns.forEach(function(c){ %><th class="<%= c.cls || '' %>"><%= c.label %></th><% }) %><th class="text-end">Дії</th></tr></thead>
+    <tbody>
+    <% if (!rows.length) { %><tr><td colspan="<%= e.columns.length + 1 %>" class="text-center text-secondary py-4">Записів не знайдено</td></tr><% } %>
+    <% rows.forEach(function(r){ %>
+      <tr>
+        <% e.columns.forEach(function(c){ %><td class="<%= c.cls || '' %>"><%- c.value(r) %></td><% }) %>
+        <td class="text-end text-nowrap">
+          <% if (e.view) { %><a class="btn btn-sm btn-outline-secondary" href="<%= e.view(r) %>" title="На сайті"><i class="bi bi-eye"></i></a><% } %>
+          <a class="btn btn-sm btn-outline-primary" href="/admin/<%= e.key %>/<%= r[e.pk] %>/edit" title="Редагувати"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="/admin/<%= e.key %>/<%= r[e.pk] %>/delete" class="d-inline" onsubmit="return confirm('Видалити запис #<%= r[e.pk] %>?')"><button class="btn btn-sm btn-outline-danger" title="Видалити"><i class="bi bi-trash"></i></button></form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+<% if (pages > 1) { %>
+<nav class="mt-3"><ul class="pagination pagination-sm">
+  <% for (var p = 1; p <= pages; p++) { var qs = Object.assign({}, active, {}); var params = new URLSearchParams(); if (q) params.set('q', q); Object.keys(active).forEach(function(k){ params.set('f_' + k, active[k]) }); params.set('page', p); %>
+  <li class="page-item <%= p === page ? 'active' : '' %>"><a class="page-link" href="?<%= params.toString() %>"><%= p %></a></li>
+  <% } %>
+</ul></nav>
+<% } %>
+<%- include('../partials/admin_end') %>

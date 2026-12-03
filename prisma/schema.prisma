@@ -1,0 +1,347 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model additional_services {
+  service_id    Int             @id @default(autoincrement())
+  service_name  String          @unique @db.VarChar(100)
+  category      String          @db.VarChar(30)
+  price         Decimal         @db.Decimal(10, 2)
+  description   String?
+  sale_services sale_services[]
+}
+
+model brands {
+  brand_id          Int          @id @default(autoincrement())
+  brand_name        String       @unique @db.VarChar(50)
+  country_of_origin String       @db.VarChar(50)
+  car_models        car_models[]
+}
+
+model car_models {
+  model_id   Int     @id @default(autoincrement())
+  brand_id   Int
+  model_name String  @db.VarChar(50)
+  body_type  String  @db.VarChar(30)
+  brand      brands  @relation(fields: [brand_id], references: [brand_id])
+  trims      trims[]
+
+  @@unique([brand_id, model_name], map: "uq_brand_model")
+  @@index([brand_id], map: "idx_car_models_brand")
+}
+
+model car_options {
+  car_id          Int
+  option_id       Int
+  installed_price Decimal @default(0) @db.Decimal(10, 2)
+  car             cars    @relation(fields: [car_id], references: [car_id], onDelete: Cascade)
+  option          options @relation(fields: [option_id], references: [option_id])
+
+  @@id([car_id, option_id])
+  @@index([option_id], map: "idx_car_options_option")
+}
+
+model car_photos {
+  photo_id   Int     @id @default(autoincrement())
+  car_id     Int
+  photo_url  String  @db.VarChar(300)
+  caption    String? @db.VarChar(100)
+  is_main    Boolean @default(false)
+  sort_order Int     @default(0) @db.SmallInt
+  car        cars    @relation(fields: [car_id], references: [car_id], onDelete: Cascade)
+
+  @@index([car_id], map: "idx_car_photos_car")
+}
+
+model car_price_history {
+  history_id Int      @id @default(autoincrement())
+  car_id     Int
+  old_price  Decimal? @db.Decimal(12, 2)
+  new_price  Decimal  @db.Decimal(12, 2)
+  changed_at DateTime @default(now()) @db.Timestamp(6)
+  car        cars     @relation(fields: [car_id], references: [car_id], onDelete: Cascade)
+
+  @@index([car_id], map: "idx_price_history_car")
+}
+
+model cars {
+  car_id              Int                 @id @default(autoincrement())
+  trim_id             Int
+  supplier_id         Int?
+  color_id            Int
+  vin_code            String              @unique @db.VarChar(17)
+  registration_number String?             @unique @db.VarChar(10)
+  manufacture_year    Int                 @db.SmallInt
+  car_condition       String              @db.VarChar(10)
+  mileage             Int                 @default(0)
+  owners_count        Int                 @default(0) @db.SmallInt
+  had_accident        Boolean             @default(false)
+  interior            String?             @db.VarChar(20)
+  acquisition_type    String              @default("закупівля") @db.VarChar(20)
+  arrival_date        DateTime            @default(dbgenerated("CURRENT_DATE")) @db.Date
+  purchase_price      Decimal             @db.Decimal(12, 2)
+  price               Decimal             @db.Decimal(12, 2)
+  status              String              @default("в наявності") @db.VarChar(20)
+  title               String?             @db.VarChar(150)
+  description         String?
+  installed_options   car_options[]
+  photos              car_photos[]
+  price_history       car_price_history[]
+  color               colors              @relation(fields: [color_id], references: [color_id])
+  supplier            suppliers?          @relation(fields: [supplier_id], references: [supplier_id], onDelete: Restrict)
+  trim                trims               @relation(fields: [trim_id], references: [trim_id])
+  reservations        reservations[]
+  sale                sales?
+  test_drives         test_drives[]
+  trade_in            trade_ins?
+
+  @@index([price], map: "idx_cars_price")
+  @@index([status], map: "idx_cars_status")
+  @@index([trim_id], map: "idx_cars_trim")
+}
+
+model clients {
+  client_id         Int            @id @default(autoincrement())
+  last_name         String         @db.VarChar(50)
+  first_name        String         @db.VarChar(50)
+  middle_name       String?        @db.VarChar(50)
+  birth_date        DateTime       @db.Date
+  phone             String         @unique @db.VarChar(20)
+  email             String?        @unique @db.VarChar(100)
+  passport_number   String?        @unique @db.VarChar(20)
+  tax_id            String?        @unique @db.VarChar(10)
+  driver_license    String?        @unique @db.VarChar(20)
+  city              String?        @db.VarChar(60)
+  address           String?        @db.VarChar(150)
+  registration_date DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  marketing_consent Boolean        @default(false)
+  notes             String?
+  reservations      reservations[]
+  sales             sales[]
+  test_drives       test_drives[]
+
+  @@index([last_name], map: "idx_clients_last_name")
+}
+
+model colors {
+  color_id   Int    @id @default(autoincrement())
+  color_name String @unique @db.VarChar(30)
+  paint_type String @db.VarChar(20)
+  cars       cars[]
+}
+
+model financing_agreements {
+  financing_id    Int      @id @default(autoincrement())
+  sale_id         Int      @unique
+  financing_type  String   @db.VarChar(10)
+  financier_name  String   @db.VarChar(100)
+  financed_amount Decimal  @db.Decimal(12, 2)
+  down_payment    Decimal  @default(0) @db.Decimal(12, 2)
+  term_months     Int      @db.SmallInt
+  interest_rate   Decimal  @db.Decimal(5, 2)
+  monthly_payment Decimal  @db.Decimal(10, 2)
+  agreement_date  DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  status          String   @default("на розгляді") @db.VarChar(20)
+  sale            sales    @relation(fields: [sale_id], references: [sale_id])
+}
+
+model managers {
+  manager_id      Int            @id @default(autoincrement())
+  last_name       String         @db.VarChar(50)
+  first_name      String         @db.VarChar(50)
+  middle_name     String?        @db.VarChar(50)
+  job_title       String         @default("менеджер з продажу") @db.VarChar(30)
+  supervisor_id   Int?
+  phone           String         @unique @db.VarChar(20)
+  email           String         @unique @db.VarChar(100)
+  hire_date       DateTime       @db.Date
+  fire_date       DateTime?      @db.Date
+  salary          Decimal        @db.Decimal(10, 2)
+  commission_rate Decimal        @default(1.00) @db.Decimal(4, 2)
+  supervisor      managers?      @relation("managersTomanagers", fields: [supervisor_id], references: [manager_id])
+  subordinates    managers[]     @relation("managersTomanagers")
+  reservations    reservations[]
+  sales           sales[]
+  test_drives     test_drives[]
+  trade_ins       trade_ins[]
+}
+
+model option_categories {
+  category_id   Int       @id @default(autoincrement())
+  category_name String    @unique @db.VarChar(50)
+  options       options[]
+}
+
+model options {
+  option_id    Int               @id @default(autoincrement())
+  category_id  Int
+  option_name  String            @unique @db.VarChar(100)
+  description  String?
+  car_options  car_options[]
+  category     option_categories @relation(fields: [category_id], references: [category_id])
+  trim_options trim_options[]
+
+  @@index([category_id], map: "idx_options_category")
+}
+
+model payments {
+  payment_id      Int      @id @default(autoincrement())
+  sale_id         Int
+  payment_date    DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  amount          Decimal  @db.Decimal(12, 2)
+  payment_method  String   @db.VarChar(30)
+  document_number String?  @db.VarChar(30)
+  notes           String?  @db.VarChar(200)
+  sale            sales    @relation(fields: [sale_id], references: [sale_id])
+
+  @@index([sale_id], map: "idx_payments_sale")
+}
+
+model reservations {
+  reservation_id Int      @id @default(autoincrement())
+  car_id         Int
+  client_id      Int
+  manager_id     Int
+  reserved_at    DateTime @default(now()) @db.Timestamp(6)
+  expires_at     DateTime @db.Timestamp(6)
+  deposit_amount Decimal  @default(0) @db.Decimal(10, 2)
+  status         String   @default("активне") @db.VarChar(20)
+  car            cars     @relation(fields: [car_id], references: [car_id])
+  client         clients  @relation(fields: [client_id], references: [client_id])
+  manager        managers @relation(fields: [manager_id], references: [manager_id])
+
+  @@index([client_id], map: "idx_reservations_client")
+}
+
+model sale_services {
+  sale_id    Int
+  service_id Int
+  quantity   Int                 @default(1) @db.SmallInt
+  unit_price Decimal             @db.Decimal(10, 2)
+  sale       sales               @relation(fields: [sale_id], references: [sale_id], onDelete: Cascade)
+  service    additional_services @relation(fields: [service_id], references: [service_id])
+
+  @@id([sale_id, service_id])
+}
+
+model sales {
+  sale_id         Int                   @id @default(autoincrement())
+  contract_number String                @unique @default(dbgenerated()) @db.VarChar(20) // формується тригером fn_sales_before_insert
+  car_id          Int                   @unique
+  client_id       Int
+  manager_id      Int
+  sale_date       DateTime              @default(dbgenerated("CURRENT_DATE")) @db.Date
+  list_price      Decimal               @db.Decimal(12, 2)
+  discount_amount Decimal               @default(0) @db.Decimal(12, 2)
+  sale_price      Decimal?              @default(dbgenerated("(list_price - discount_amount)")) @db.Decimal(12, 2) // GENERATED ALWAYS AS (list_price - discount_amount) STORED
+  payment_type    String                @db.VarChar(20)
+  status          String                @default("оформлено") @db.VarChar(20)
+  delivery_date   DateTime?             @db.Date
+  notes           String?
+  financing       financing_agreements?
+  payments        payments[]
+  services        sale_services[]
+  car             cars                  @relation(fields: [car_id], references: [car_id])
+  client          clients               @relation(fields: [client_id], references: [client_id])
+  manager         managers              @relation(fields: [manager_id], references: [manager_id])
+  trade_in        trade_ins?
+  warranties      warranties[]
+
+  @@index([client_id], map: "idx_sales_client")
+  @@index([sale_date], map: "idx_sales_date")
+  @@index([manager_id], map: "idx_sales_manager")
+}
+
+model suppliers {
+  supplier_id   Int     @id @default(autoincrement())
+  supplier_name String  @unique @db.VarChar(100)
+  supplier_type String  @db.VarChar(30)
+  phone         String? @db.VarChar(20)
+  email         String? @db.VarChar(100)
+  city          String? @db.VarChar(60)
+  cars          cars[]
+}
+
+model test_drives {
+  test_drive_id Int      @id @default(autoincrement())
+  car_id        Int
+  client_id     Int
+  manager_id    Int
+  start_time    DateTime @db.Timestamp(6)
+  end_time      DateTime @db.Timestamp(6)
+  status        String   @default("заплановано") @db.VarChar(20)
+  feedback      String?
+  car           cars     @relation(fields: [car_id], references: [car_id])
+  client        clients  @relation(fields: [client_id], references: [client_id])
+  manager       managers @relation(fields: [manager_id], references: [manager_id])
+
+  @@index([client_id], map: "idx_test_drives_client")
+}
+
+model trade_ins {
+  trade_in_id     Int      @id @default(autoincrement())
+  sale_id         Int      @unique
+  car_id          Int      @unique
+  appraised_value Decimal  @db.Decimal(12, 2)
+  appraisal_date  DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  appraised_by    Int
+  notes           String?
+  appraiser       managers @relation(fields: [appraised_by], references: [manager_id])
+  car             cars     @relation(fields: [car_id], references: [car_id])
+  sale            sales    @relation(fields: [sale_id], references: [sale_id])
+}
+
+model trim_options {
+  trim_id      Int
+  option_id    Int
+  availability String  @db.VarChar(10)
+  extra_price  Decimal @default(0) @db.Decimal(10, 2)
+  option       options @relation(fields: [option_id], references: [option_id])
+  trim         trims   @relation(fields: [trim_id], references: [trim_id], onDelete: Cascade)
+
+  @@id([trim_id, option_id])
+  @@index([option_id], map: "idx_trim_options_option")
+}
+
+model trims {
+  trim_id              Int            @id @default(autoincrement())
+  model_id             Int
+  trim_name            String         @db.VarChar(60)
+  fuel_type            String         @db.VarChar(20)
+  engine_volume        Decimal?       @db.Decimal(3, 1)
+  power_hp             Int            @db.SmallInt
+  transmission_type    String         @db.VarChar(20)
+  drive_type           String         @db.VarChar(10)
+  doors_count          Int            @default(4) @db.SmallInt
+  seats_count          Int            @default(5) @db.SmallInt
+  battery_capacity_kwh Decimal?       @db.Decimal(5, 1)
+  base_price           Decimal        @db.Decimal(12, 2)
+  specs                Json           @default("{}")
+  description          String?
+  cars                 cars[]
+  trim_options         trim_options[]
+  model                car_models     @relation(fields: [model_id], references: [model_id])
+
+  @@unique([model_id, trim_name], map: "uq_model_trim")
+  @@index([model_id], map: "idx_trims_model")
+  @@index([specs], map: "idx_trims_specs", type: Gin)
+}
+
+model warranties {
+  warranty_id   Int      @id @default(autoincrement())
+  sale_id       Int
+  warranty_type String   @db.VarChar(20)
+  start_date    DateTime @db.Date
+  end_date      DateTime @db.Date
+  mileage_limit Int?
+  terms         String?
+  sale          sales    @relation(fields: [sale_id], references: [sale_id])
+
+  @@unique([sale_id, warranty_type], map: "uq_sale_warranty_type")
+}

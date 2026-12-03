@@ -1,0 +1,31 @@
+<%- include('../partials/admin_start', { title: 'Панель менеджера' }) %>
+<h1 class="h3 mb-4">Огляд</h1>
+<% var st = {}; stock.forEach(function(s){ st[s.status] = s; }); %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="kpi"><div class="kpi-label">Авто в наявності</div><div class="kpi-value"><%= st['в наявності'] ? st['в наявності']._count._all : 0 %></div><small class="text-secondary">на суму <%= u.money(st['в наявності'] ? st['в наявності']._sum.price : 0) %></small></div></div>
+  <div class="col-md-3"><div class="kpi"><div class="kpi-label">В резерві</div><div class="kpi-value"><%= st['резерв'] ? st['резерв']._count._all : 0 %></div><small class="text-secondary">активні бронювання</small></div></div>
+  <div class="col-md-3"><div class="kpi"><div class="kpi-label">Продажі (всього)</div><div class="kpi-value"><%= salesAgg._count._all %></div><small class="text-secondary">виручка <%= u.money(salesAgg._sum.sale_price) %></small></div></div>
+  <div class="col-md-3"><div class="kpi"><div class="kpi-label">Дебіторська заборгованість</div><div class="kpi-value text-danger"><%= u.money(debt) %></div><small class="text-secondary"><a href="/admin/reports/balance?debt=1">детальніше</a></small></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Найближчі тест-драйви</div>
+      <ul class="list-group list-group-flush">
+      <% if (!upcoming.length) { %><li class="list-group-item text-secondary">Немає запланованих</li><% } %>
+      <% upcoming.forEach(function(t){ %><li class="list-group-item d-flex justify-content-between"><span><b><%= u.datetime(t.start_time) %></b> · <%= u.carName(t.car) %><br><small class="text-secondary"><%= u.shortName(t.client) %> · менеджер <%= u.shortName(t.manager) %></small></span><a href="/admin/test_drives/<%= t.test_drive_id %>/edit" class="btn btn-sm btn-outline-secondary align-self-center">Відкрити</a></li><% }) %>
+      </ul></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Останні договори</div>
+      <ul class="list-group list-group-flush">
+      <% recentSales.forEach(function(s){ %><li class="list-group-item d-flex justify-content-between"><span><b><%= s.contract_number %></b> · <%= u.date(s.sale_date) %><br><small class="text-secondary"><%= u.carName(s.car) %> · <%= u.shortName(s.client) %></small></span><span class="text-end"><%= u.money(s.sale_price) %><br><%- u.badge(s.status) %></span></li><% }) %>
+      </ul></div>
+  </div>
+</div>
+<h2 class="h5 mt-5 mb-3">Таблиці бази даних</h2>
+<div class="row g-3">
+  <% Object.values(entities).forEach(function(e){ %>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/admin/<%= e.key %>" class="entity-tile"><i class="bi bi-<%= e.icon %>"></i><span><%= e.title %><br><small class="text-secondary"><%= e.model %> · <%= counts[e.key] %> записів</small></span></a></div>
+  <% }) %>
+</div>
+<%- include('../partials/admin_end') %>

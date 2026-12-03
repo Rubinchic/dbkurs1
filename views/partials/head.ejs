@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Автосалон «Драйв»</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="<%= typeof admin !== 'undefined' && admin ? 'admin' : 'site' %>">
+<nav class="navbar navbar-expand-lg navbar-dark bg-ink sticky-top">
+  <div class="container-fluid px-lg-4">
+    <a class="navbar-brand fw-bold" href="/"><i class="bi bi-car-front-fill text-accent"></i> Драйв <small class="fw-normal opacity-75">автосалон</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link <%= path === '/' ? 'active' : '' %>" href="/">Головна</a></li>
+        <li class="nav-item"><a class="nav-link <%= path.startsWith('/catalog') || path.startsWith('/cars') ? 'active' : '' %>" href="/catalog">Каталог авто</a></li>
+      </ul>
+      <a class="btn btn-sm <%= path.startsWith('/admin') ? 'btn-light' : 'btn-outline-light' %>" href="/admin"><i class="bi bi-speedometer2"></i> Панель менеджера</a>
+    </div>
+  </div>
+</nav>
+<% if (flash && flash.length) { %>
+  <div class="container-fluid px-lg-4 pt-3">
+  <% flash.forEach(function(f){ %><div class="alert alert-<%= f.type %> alert-dismissible fade show mb-0"><%= f.text %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% }) %>
+  </div>
+<% } %>

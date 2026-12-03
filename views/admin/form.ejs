@@ -1,0 +1,39 @@
+<%- include('../partials/admin_start', { title: e.title }) %>
+<nav class="small mb-2"><a href="/admin/<%= e.key %>" class="link-secondary"><%= e.title %></a> / <%= id ? 'Запис #' + id : 'Новий запис' %></nav>
+<h1 class="h3 mb-3"><%= id ? 'Редагування: ' + e.single + ' #' + id : 'Додати ' + e.single %></h1>
+<% if (errors.length) { %><div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> <b>Операцію відхилено.</b><ul class="mb-0"><% errors.forEach(function(er){ %><li><%= er %></li><% }) %></ul></div><% } %>
+<form method="post" action="/admin/<%= e.key %><%= id ? '/' + id : '' %>" class="card shadow-sm">
+  <div class="card-body row g-3">
+  <% e.fields.forEach(function(f){ var v = values[f.name]; if (f.readonly && !id) return; %>
+    <div class="<%= f.type === 'textarea' || f.type === 'json' ? 'col-12' : 'col-md-6 col-xl-4' %>">
+      <% if (f.type === 'bool') { %>
+        <div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" name="<%= f.name %>" id="<%= f.name %>" <%= v === true || v === 'on' || v === 'true' ? 'checked' : '' %>><label class="form-check-label" for="<%= f.name %>"><%= f.label %></label></div>
+      <% } else { %>
+      <label class="form-label small fw-semibold" for="<%= f.name %>"><%= f.label %><%= f.required ? ' *' : '' %></label>
+      <% if (f.readonly) { %>
+        <input class="form-control" id="<%= f.name %>" value="<%= v %>" disabled>
+      <% } else if (f.type === 'fk') { %>
+        <select class="form-select" name="<%= f.name %>" id="<%= f.name %>"><option value=""><%= f.required ? '— оберіть —' : '— не вказано —' %></option>
+          <% refs[f.name].forEach(function(o){ %><option value="<%= o.id %>" <%= String(v) === String(o.id) ? 'selected' : '' %>><%= o.label %></option><% }) %></select>
+      <% } else if (f.type === 'enum') { %>
+        <select class="form-select" name="<%= f.name %>" id="<%= f.name %>"><% if (!f.required) { %><option value="">— не вказано —</option><% } %>
+          <% f.options.forEach(function(o){ %><option <%= v === o ? 'selected' : '' %>><%= o %></option><% }) %></select>
+      <% } else if (f.type === 'textarea' || f.type === 'json') { %>
+        <textarea class="form-control <%= f.type === 'json' ? 'font-monospace' : '' %>" rows="<%= f.type === 'json' ? 4 : 3 %>" name="<%= f.name %>" id="<%= f.name %>"><%= v %></textarea>
+      <% } else { var type = { int: 'number', decimal: 'number', date: 'date', datetime: 'datetime-local' }[f.type] || 'text'; %>
+        <input class="form-control" type="<%= type %>" name="<%= f.name %>" id="<%= f.name %>" value="<%= v %>" <%= f.type === 'decimal' ? 'step=' + (f.step || '0.01') : '' %> <%= f.max ? 'maxlength=' + f.max : '' %> placeholder="<%= f.placeholder || '' %>">
+      <% } %>
+      <% if (f.hint) { %><div class="form-text"><%= f.hint %></div><% } %>
+      <% } %>
+    </div>
+  <% }) %>
+  </div>
+  <div class="card-footer bg-white d-flex gap-2">
+    <button class="btn btn-accent"><i class="bi bi-check-lg"></i> Зберегти</button>
+    <a class="btn btn-outline-secondary" href="/admin/<%= e.key %>">Скасувати</a>
+  </div>
+</form>
+<% if (id) { %>
+<form method="post" action="/admin/<%= e.key %>/<%= id %>/delete" class="mt-3" onsubmit="return confirm('Видалити запис #<%= id %>?')"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Видалити запис</button></form>
+<% } %>
+<%- include('../partials/admin_end') %>

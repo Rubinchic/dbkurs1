@@ -1,0 +1,36 @@
+# Запуск: docker compose up --build  →  http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: autosalon-db
+    environment:
+      POSTGRES_DB: autosalon
+      POSTGRES_USER: autosalon
+      POSTGRES_PASSWORD: autosalon
+    ports:
+      - "5433:5432"          # доступ до БД з хоста (DBeaver, pgAdmin, psql)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # скрипти виконуються автоматично при першому створенні БД (в алфавітному порядку)
+      - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_demo_data.sql:/docker-entrypoint-initdb.d/02_demo_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U autosalon -d autosalon"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    container_name: autosalon-app
+    environment:
+      DATABASE_URL: postgresql://autosalon:autosalon@db:5432/autosalon
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

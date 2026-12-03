@@ -1,0 +1,24 @@
+{
+  "name": "dbkursova1",
+  "version": "1.0.0",
+  "description": "Інформаційна система «Автосалон» — курсова робота з дисципліни ТПАБД",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:pull": "prisma db pull",
+    "test": "echo \"no tests\""
+  },
+  "private": true,
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}

@@ -1,0 +1,15 @@
+<%- include('head', { admin: true }) %>
+<div class="container-fluid">
+<div class="row">
+  <aside class="col-lg-2 sidebar py-3">
+    <a class="side-link <%= path === '/admin' ? 'active' : '' %>" href="/admin"><i class="bi bi-grid-1x2"></i> Огляд</a>
+    <a class="side-link <%= path.startsWith('/admin/reports') ? 'active' : '' %>" href="/admin/reports"><i class="bi bi-clipboard-data"></i> Звіти та запити</a>
+    <% var groups = {}; Object.values(entities).forEach(function(e){ (groups[e.group] = groups[e.group] || []).push(e); }); %>
+    <% Object.keys(groups).forEach(function(g){ %>
+      <div class="side-group"><%= g %></div>
+      <% groups[g].forEach(function(e){ %>
+        <a class="side-link <%= path === '/admin/' + e.key || path.startsWith('/admin/' + e.key + '/') ? 'active' : '' %>" href="/admin/<%= e.key %>"><i class="bi bi-<%= e.icon %>"></i> <%= e.title %></a>
+      <% }) %>
+    <% }) %>
+  </aside>
+  <main class="col-lg-10 py-4 px-lg-4">
